@@ -13,6 +13,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The project stays on Symfony 7.4 LTS
+    ignore:
+      - dependency-name: "symfony/*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "chore"
     cooldown:

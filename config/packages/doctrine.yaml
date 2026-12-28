@@ -14,11 +14,22 @@ doctrine:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
         auto_mapping: true
         mappings:
-            App:
-                type: attribute
+            # XML mapping kept in Infrastructure/, so that the domain stays free of any ORM metadata
+            PlansAndAccounts:
+                type: xml
                 is_bundle: false
-                dir: '%kernel.project_dir%/src/Entity'
-                prefix: 'App\Entity'
+                dir: '%kernel.project_dir%/src/PlansAndAccounts/Infrastructure/Persistence/Doctrine/Mapping'
+                prefix: 'App\PlansAndAccounts\Domain'
+            Operations:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Operations/Infrastructure/Persistence/Doctrine/Mapping'
+                prefix: 'App\Operations\Domain'
+            FundsValuation:
+                type: xml
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/FundsValuation/Infrastructure/Persistence/Doctrine/Mapping'
+                prefix: 'App\FundsValuation\Domain'
 
 when@test:
     doctrine:

@@ -1,0 +1,115 @@
+# Architecture rules: dependencies always point towards the domain, and bounded
+# contexts never depend on each other, only on the SharedKernel.
+deptrac:
+    paths:
+        - ./src
+
+    layers:
+        - name: SharedKernelDomain
+          collectors:
+              - type: directory
+                value: src/SharedKernel/Domain/.*
+        - name: SharedKernelApplication
+          collectors:
+              - type: directory
+                value: src/SharedKernel/Application/.*
+        - name: SharedKernelInfrastructure
+          collectors:
+              - type: directory
+                value: src/SharedKernel/Infrastructure/.*
+        - name: PlansAndAccountsDomain
+          collectors:
+              - type: directory
+                value: src/PlansAndAccounts/Domain/.*
+        - name: PlansAndAccountsApplication
+          collectors:
+              - type: directory
+                value: src/PlansAndAccounts/Application/.*
+        - name: PlansAndAccountsInfrastructure
+          collectors:
+              - type: directory
+                value: src/PlansAndAccounts/Infrastructure/.*
+        - name: OperationsDomain
+          collectors:
+              - type: directory
+                value: src/Operations/Domain/.*
+        - name: OperationsApplication
+          collectors:
+              - type: directory
+                value: src/Operations/Application/.*
+        - name: OperationsInfrastructure
+          collectors:
+              - type: directory
+                value: src/Operations/Infrastructure/.*
+        - name: FundsValuationDomain
+          collectors:
+              - type: directory
+                value: src/FundsValuation/Domain/.*
+        - name: FundsValuationApplication
+          collectors:
+              - type: directory
+                value: src/FundsValuation/Application/.*
+        - name: FundsValuationInfrastructure
+          collectors:
+              - type: directory
+                value: src/FundsValuation/Infrastructure/.*
+        - name: Kernel
+          collectors:
+              - type: classLike
+                value: ^App\\Kernel$
+        # Any namespaced class outside App\: Symfony, Doctrine, etc.
+        - name: Vendor
+          collectors:
+              - type: classLike
+                value: ^(?!App\\)[^\\]+\\.+
+
+    # A layer without an allowed list may only depend on itself
+    ruleset:
+        SharedKernelDomain: ~
+        SharedKernelApplication:
+            - SharedKernelDomain
+        SharedKernelInfrastructure:
+            - SharedKernelDomain
+            - SharedKernelApplication
+            - Vendor
+        PlansAndAccountsDomain:
+            - SharedKernelDomain
+        PlansAndAccountsApplication:
+            - PlansAndAccountsDomain
+            - SharedKernelDomain
+            - SharedKernelApplication
+        PlansAndAccountsInfrastructure:
+            - PlansAndAccountsDomain
+            - PlansAndAccountsApplication
+            - SharedKernelDomain
+            - SharedKernelApplication
+            - SharedKernelInfrastructure
+            - Vendor
+        OperationsDomain:
+            - SharedKernelDomain
+        OperationsApplication:
+            - OperationsDomain
+            - SharedKernelDomain
+            - SharedKernelApplication
+        OperationsInfrastructure:
+            - OperationsDomain
+            - OperationsApplication
+            - SharedKernelDomain
+            - SharedKernelApplication
+            - SharedKernelInfrastructure
+            - Vendor
+        FundsValuationDomain:
+            - SharedKernelDomain
+        FundsValuationApplication:
+            - FundsValuationDomain
+            - SharedKernelDomain
+            - SharedKernelApplication
+        FundsValuationInfrastructure:
+            - FundsValuationDomain
+            - FundsValuationApplication
+            - SharedKernelDomain
+            - SharedKernelApplication
+            - SharedKernelInfrastructure
+            - Vendor
+        Kernel:
+            - Vendor
