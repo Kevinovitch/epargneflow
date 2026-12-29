@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class HealthControllerTest extends WebTestCase
 {
-    public function testItReportsThatTheApplicationIsUp(): void
+    public function testItReportsThatTheApplicationAndTheDatabaseAreUp(): void
     {
         $client = self::createClient();
 
@@ -16,6 +16,6 @@ final class HealthControllerTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         self::assertResponseHeaderSame('Content-Type', 'application/json');
-        self::assertSame('{"status":"ok"}', $client->getResponse()->getContent());
+        self::assertSame('{"status":"ok","database":"ok"}', $client->getResponse()->getContent());
     }
 }
