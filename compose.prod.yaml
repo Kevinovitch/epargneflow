@@ -1,12 +1,24 @@
 ---
 # Production environment override
+# Usage: docker compose --env-file .env -f compose.yaml -f compose.prod.yaml up -d --wait
+# The required variables are listed in .env.prod.example
 services:
   php:
-    image: ${IMAGES_PREFIX:-}app-php-prod
-    build:
-      context: .
-      target: frankenphp_prod
+    image: ghcr.io/kevinovitch/epargneflow:${IMAGE_TAG:-latest}
     environment:
-      APP_SECRET: ${APP_SECRET}
-      MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET}
-      MERCURE_SUBSCRIBER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET}
+      SERVER_NAME: ${SERVER_NAME:?}
+      APP_SECRET: ${APP_SECRET:?}
+      DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:?}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.4}&charset=utf8mb4
+      MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-app}:${RABBITMQ_PASSWORD:?}@rabbitmq:5672/%2f
+      MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:?}
+      MERCURE_SUBSCRIBER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET:?}
+      MERCURE_JWT_SECRET: ${CADDY_MERCURE_JWT_SECRET:?}
+
+  # No published port: the database and the broker are only reachable from the Compose network
+  database:
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
