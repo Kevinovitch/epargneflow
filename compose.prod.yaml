@@ -16,6 +16,8 @@ services:
 
   # No published port: the database and the broker are only reachable from the Compose network
   database:
+    # The LXC host limits native AIO contexts, InnoDB cannot start with them
+    command: ["--innodb-use-native-aio=0"]
     environment:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
 
