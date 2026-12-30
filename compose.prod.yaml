@@ -16,9 +16,16 @@ services:
 
   # No published port: the database and the broker are only reachable from the Compose network
   database:
+    restart: unless-stopped
+    # The LXC host limits native AIO contexts, InnoDB cannot start with them
+    command: ["--innodb-use-native-aio=0"]
+    # Over TCP: the temporary server of the first initialization only listens on the socket
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
     environment:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
 
   rabbitmq:
+    restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?}
